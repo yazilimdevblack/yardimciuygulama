@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+# Small Gradle bootstrapper for this project. It downloads Gradle 8.13 on first use.
+set -eu
+VERSION="8.13"
+BASE="${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper/dists/gorusum-gradle-${VERSION}"
+DIST="${BASE}/gradle-${VERSION}"
+if [ ! -x "${DIST}/bin/gradle" ]; then
+  mkdir -p "${BASE}"
+  ARCHIVE="${BASE}/gradle-${VERSION}-bin.zip"
+  echo "Gradle ${VERSION} is being downloaded for the first build..."
+  if command -v curl >/dev/null 2>&1; then
+    curl -fL "https://services.gradle.org/distributions/gradle-${VERSION}-bin.zip" -o "${ARCHIVE}"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -O "${ARCHIVE}" "https://services.gradle.org/distributions/gradle-${VERSION}-bin.zip"
+  else
+    echo "curl or wget is required to download Gradle." >&2
+    exit 1
+  fi
+  unzip -q -o "${ARCHIVE}" -d "${BASE}"
+  rm -f "${ARCHIVE}"
+fi
+exec "${DIST}/bin/gradle" "$@"
